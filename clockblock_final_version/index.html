@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClockBlock | Block the Snooze. Beat the Day.</title>
+  <style>
+    :root{
+      --bg:#f3f3f3;
+      --panel:#ffffff;
+      --panel-soft:#fafafa;
+      --text:#131313;
+      --muted:#666;
+      --green:#5a9544;
+      --green-dark:#477837;
+      --red:#df1010;
+      --red-dark:#b80e0e;
+      --orange:#d96a16;
+      --border:rgba(0,0,0,.08);
+      --shadow:0 18px 50px rgba(0,0,0,.12);
+      --radius:28px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,Arial,Helvetica,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top, rgba(90,149,68,.12), transparent 25%),
+        linear-gradient(180deg, #f5f5f5 0%, #eeeeee 100%);
+    }
+    a{text-decoration:none;color:inherit}
+    .container{width:min(1200px, calc(100% - 32px)); margin:0 auto}
+    .nav{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:blur(12px);
+      background:rgba(243,243,243,.9);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-inner{
+      display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0;
+    }
+    .brand{display:flex; align-items:center; gap:12px; font-weight:900}
+    .brand img{
+      width:48px; height:48px; object-fit:contain; background:#fff; border-radius:14px; padding:4px;
+      box-shadow:0 8px 18px rgba(0,0,0,.08);
+    }
+    .nav-links{
+      display:flex; align-items:center; gap:18px; flex-wrap:wrap; color:var(--muted); font-size:14px; font-weight:700;
+    }
+    .nav-links a:hover{color:var(--red)}
+    .cart-chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 14px; border-radius:999px; border:0; cursor:pointer; font-weight:800; color:#fff;
+      background:linear-gradient(135deg,var(--green),var(--green-dark));
+      box-shadow:0 10px 24px rgba(90,149,68,.25);
+    }
+
+    .hero{padding:72px 0 34px}
+    .hero-grid{
+      display:grid; grid-template-columns:1.08fr .92fr; gap:32px; align-items:center;
+    }
+    .eyebrow{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 14px; border-radius:999px;
+      background:rgba(90,149,68,.12); color:var(--green-dark);
+      border:1px solid rgba(90,149,68,.18); font-size:14px; font-weight:800;
+      margin-bottom:18px;
+    }
+    h1{
+      margin:0 0 14px;
+      font-size:clamp(42px, 7vw, 78px);
+      line-height:.94;
+      letter-spacing:-2px;
+    }
+    .hero p{
+      margin:0; color:var(--muted); font-size:18px; line-height:1.72; max-width:760px;
+    }
+    .cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:28px}
+    .btn{
+      border:0; border-radius:16px; padding:15px 20px; font-size:15px; font-weight:800; cursor:pointer;
+      transition:transform .15s ease, opacity .15s ease;
+    }
+    .btn:hover{transform:translateY(-1px); opacity:.97}
+    .btn-primary{
+      background:linear-gradient(135deg,var(--red),var(--red-dark));
+      color:#fff; box-shadow:0 14px 30px rgba(223,16,16,.18);
+    }
+    .btn-secondary{
+      background:#fff; color:var(--text); border:1px solid var(--border);
+    }
+    .hero-card{
+      background:linear-gradient(180deg,#fff,#f8f8f8);
+      border:1px solid var(--border); border-radius:32px; padding:22px; box-shadow:var(--shadow); text-align:center;
+    }
+    .hero-card img{width:100%; max-width:430px; display:block; margin:0 auto; border-radius:24px}
+    .hero-badges{
+      display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:16px;
+    }
+    .badge{
+      padding:10px 12px; border-radius:14px; background:#fff; border:1px solid var(--border);
+      color:var(--muted); font-size:13px; font-weight:700;
+    }
+
+    section{padding:28px 0 44px}
+    .section-head{
+      display:flex; justify-content:space-between; align-items:end; gap:18px; margin-bottom:22px;
+    }
+    .section-head h2{margin:0; font-size:clamp(28px,4vw,40px); letter-spacing:-.8px}
+    .section-head p{margin:0; color:var(--muted); max-width:700px; line-height:1.7}
+
+    .mission{
+      background:linear-gradient(180deg,#fff,#f9f9f9);
+      border:1px solid var(--border);
+      border-left:8px solid var(--green);
+      border-radius:var(--radius);
+      padding:28px;
+      color:var(--muted);
+      line-height:1.85;
+      font-size:18px;
+      box-shadow:var(--shadow);
+    }
+
+    .products{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:22px;
+    }
+    .card{
+      background:linear-gradient(180deg,#fff,#fafafa);
+      border:1px solid var(--border);
+      border-radius:30px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+    }
+    .product-image-wrap{
+      padding:20px 20px 8px;
+      background:linear-gradient(180deg, rgba(90,149,68,.06), rgba(223,16,16,.03));
+    }
+    .card img{
+      width:100%;
+      display:block;
+      border-radius:22px;
+      background:#ddd;
+    }
+    .card-body{
+      padding:14px 22px 22px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      flex:1;
+    }
+    .tier{
+      font-size:13px;
+      font-weight:900;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:var(--green);
+    }
+    .card h3{margin:0; font-size:28px; line-height:1.08; letter-spacing:-.8px}
+    .nickname{font-size:14px; font-weight:800; color:var(--red); margin-top:-2px}
+    .price{font-size:34px; font-weight:900; color:var(--text)}
+    .desc{color:var(--muted); line-height:1.72; font-size:15px; flex:1}
+    .feature-list{
+      list-style:none; padding:0; margin:0; display:grid; gap:8px;
+    }
+    .feature-list li{
+      background:linear-gradient(180deg,#fff,#f7f7f7);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+      color:#2f332f;
+      font-size:14px;
+      font-weight:700;
+    }
+    .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:8px}
+    .stripe-btn{
+      flex:1; min-width:165px;
+      background:linear-gradient(135deg,var(--red),#ff4f2a);
+      color:#fff;
+    }
+    .add-btn{
+      flex:1; min-width:145px;
+      background:linear-gradient(135deg,var(--green),var(--green-dark));
+      color:#fff;
+    }
+
+    .tones-grid{
+      display:grid; grid-template-columns:repeat(2,1fr); gap:18px;
+    }
+    .tone-card{
+      background:linear-gradient(180deg,#fff,#fafafa);
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+    .tone-card h3{margin:0 0 8px; font-size:22px}
+    .tone-card p{margin:0 0 14px; color:var(--muted); line-height:1.65; font-size:15px}
+    audio{width:100%}
+
+    .reviews{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+    }
+    .review-card{
+      background:linear-gradient(180deg,#fff,#fafafa);
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+    .stars{color:#f2b01e; font-size:20px; letter-spacing:2px; margin-bottom:12px}
+    .review-card p{color:var(--muted); line-height:1.75; margin:0 0 14px}
+    .review-name{font-weight:900}
+
+    .cart-panel{
+      position:fixed; right:18px; bottom:18px;
+      width:min(430px, calc(100vw - 36px));
+      background:rgba(255,255,255,.98);
+      border:1px solid var(--border);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      z-index:60; overflow:hidden;
+    }
+    .cart-top{
+      display:flex; justify-content:space-between; align-items:center; padding:18px 18px 8px;
+    }
+    .cart-top h3{margin:0; font-size:22px}
+    .cart-items{max-height:280px; overflow:auto; padding:0 18px 12px}
+    .cart-empty{color:var(--muted); padding:10px 0 18px; line-height:1.6}
+    .cart-item{
+      display:grid; grid-template-columns:1fr auto; gap:12px; padding:12px 0; border-bottom:1px solid var(--border);
+    }
+    .cart-item:last-child{border-bottom:0}
+    .cart-item small{color:var(--muted); display:block; margin-top:4px}
+    .qty{display:inline-flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap}
+    .qty button,.remove-btn,.close-btn{
+      border:0; border-radius:12px; background:#f2f2f2; color:var(--text); cursor:pointer; font-weight:800;
+    }
+    .qty button{width:28px; height:28px}
+    .remove-btn,.close-btn{padding:8px 10px; font-size:13px}
+    .cart-bottom{
+      border-top:1px solid var(--border); padding:16px 18px 18px; display:grid; gap:12px;
+    }
+    .line{display:flex; justify-content:space-between; color:var(--muted)}
+    .line strong{color:var(--text); font-size:20px}
+    .checkout-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .mini-note{color:var(--muted); font-size:12px; line-height:1.55}
+    .footer{padding:32px 0 60px; color:var(--muted); text-align:center; font-size:14px}
+    .hidden{display:none!important}
+
+    @media (max-width:980px){
+      .hero-grid,.products,.reviews,.tones-grid{grid-template-columns:1fr}
+      .section-head{display:grid}
+    }
+    @media (max-width:640px){
+      .nav-inner{flex-wrap:wrap}
+      .nav-links{width:100%; justify-content:space-between}
+      .cta-row,.checkout-actions{display:grid; grid-template-columns:1fr}
+      .btn,.stripe-btn,.add-btn{width:100%}
+      .cart-panel{right:12px; left:12px; width:auto}
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <img src="logo.png" alt="ClockBlock logo" />
+        <span>ClockBlock</span>
+      </div>
+      <div class="nav-links">
+        <a href="#mission">Mission</a>
+        <a href="#shop">Shop</a>
+        <a href="#tones">Alarm Tones</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#cart" id="openCartLink">Cart</a>
+        <button class="cart-chip" id="openCartBtn">🛒 Cart <span id="cartCount">0</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">⏰ Alarm tech with consequences</div>
+        <h1>Block the Snooze.<br />Beat the Day.</h1>
+        <p>
+          ClockBlock’s mission is to end snooze abuse by creating alarm technology that holds people accountable.
+          We turn mornings into moments of discipline by making every snooze come with consequences.
+        </p>
+        <div class="cta-row">
+          <a href="#shop"><button class="btn btn-primary">Shop the lineup</button></a>
+          <a href="#reviews"><button class="btn btn-secondary">See 5-star reviews</button></a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <img src="logo.png" alt="ClockBlock logo hero image" />
+        <div class="hero-badges">
+          <div class="badge">Green + red brand palette</div>
+          <div class="badge">Demo cart included</div>
+          <div class="badge">Stripe-style checkout</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="mission">
+      <div class="container">
+        <div class="section-head">
+          <h2>Mission Statement</h2>
+          <p>ClockBlock turns mornings into a system of accountability, discipline, and action.</p>
+        </div>
+        <div class="mission">
+          <strong>ClockBlock’s mission is to end snooze abuse by creating alarm technology that holds people accountable.</strong>
+          We turn mornings into moments of discipline by making every snooze come with consequences.
+        </div>
+      </div>
+    </section>
+
+    <section id="shop">
+      <div class="container">
+        <div class="section-head">
+          <h2>Choose Your Tier</h2>
+          <p>Three products. Three levels of pressure. Same ClockBlock attitude.</p>
+        </div>
+        <div class="products">
+          <article class="card">
+            <div class="product-image-wrap">
+              <img src="green_clock.png" alt="Big Green Clock tier 1" />
+            </div>
+            <div class="card-body">
+              <div class="tier">Tier 1</div>
+              <h3>Big Green Clock</h3>
+              <div class="nickname">(BGC)</div>
+              <div class="price">$119.99</div>
+              <p class="desc"><strong>The Soft Start</strong><br>• Bare minimum: simple and mindless<br>• Minimal risk, minimal benefit</p>
+              <ul class="feature-list">
+                <li>Low-pressure wake-up flow</li>
+                <li>Simple accountability</li>
+                <li>Best for easing into discipline</li>
+              </ul>
+              <div class="actions">
+                <button class="btn add-btn" data-name="Big Green Clock (BGC)" data-price="119.99">🛒 Add to Cart</button>
+                <button class="btn stripe-btn" data-name="Big Green Clock (BGC)" data-price="119.99">💳 Stripe Checkout</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="product-image-wrap">
+              <img src="white_clock.png" alt="Big White Clock tier 2" />
+            </div>
+            <div class="card-body">
+              <div class="tier">Tier 2</div>
+              <h3>Big White Clock</h3>
+              <div class="nickname">(BWC)</div>
+              <div class="price">$79.99</div>
+              <p class="desc"><strong>The Wake-Up Call</strong><br>Snooze the Big White Clock?<br>• Tougher challenges<br>• Increased benefits</p>
+              <ul class="feature-list">
+                <li>Tougher wake-up challenges</li>
+                <li>More structure and rewards</li>
+                <li>For people ready to level up</li>
+              </ul>
+              <div class="actions">
+                <button class="btn add-btn" data-name="Big White Clock (BWC)" data-price="79.99">🛒 Add to Cart</button>
+                <button class="btn stripe-btn" data-name="Big White Clock (BWC)" data-price="79.99">💳 Stripe Checkout</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="product-image-wrap">
+              <img src="black_clock.png" alt="Big Black Clock tier 3" />
+            </div>
+            <div class="card-body">
+              <div class="tier">Tier 3</div>
+              <h3>Big Black Clock</h3>
+              <div class="nickname">(BBC)</div>
+              <div class="price">$39.99</div>
+              <p class="desc"><strong>The Clockbuster</strong><br>The BBC. No Explanation Required.<br><br>Risk of unforgettable consequences with the upside for a lifetime of success.</p>
+              <ul class="feature-list">
+                <li>Maximum-pressure accountability</li>
+                <li>Big consequences, big upside</li>
+                <li>Built for serious change</li>
+              </ul>
+              <div class="actions">
+                <button class="btn add-btn" data-name="Big Black Clock (BBC)" data-price="39.99">🛒 Add to Cart</button>
+                <button class="btn stripe-btn" data-name="Big Black Clock (BBC)" data-price="39.99">💳 Stripe Checkout</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tones">
+      <div class="container">
+        <div class="section-head">
+          <h2>Alarm Tones</h2>
+          <p>Preview the sounds built into the ClockBlock experience.</p>
+        </div>
+        <div class="tones-grid">
+          <div class="tone-card">
+            <h3>Dawn of a New Day</h3>
+            <p>A fresh, gentle wake-up option that feels like starting over the right way.</p>
+            <audio controls src="dawn_of_a_new_day.mp3"></audio>
+          </div>
+          <div class="tone-card">
+            <h3>Calming Harp</h3>
+            <p>A softer, reflective tone for mornings that need a little grace before the grind.</p>
+            <audio controls src="calming_harp.mp3"></audio>
+          </div>
+          <div class="tone-card">
+            <h3>Saturday at a Childhood Home</h3>
+            <p>A nostalgic outdoor-style soundscape that feels familiar, warm, and impossible to ignore.</p>
+            <audio controls src="saturday_at_a_childhood_home.mp3"></audio>
+          </div>
+          <div class="tone-card">
+            <h3>Loving Familial Conversation</h3>
+            <p>A voice-driven reminder tone that brings warmth and human connection into your morning routine.</p>
+            <audio controls src="loving_familial_conversation.mp3"></audio>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews">
+      <div class="container">
+        <div class="section-head">
+          <h2>5-Star Customer Reviews</h2>
+          <p>ClockBlock users are waking up sharper, more focused, and more consistent.</p>
+        </div>
+        <div class="reviews">
+          <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>“I bought the Big Green Clock and it gave me exactly what I needed — structure without overwhelming me. It’s simple, clean, and it finally got me to stop hitting snooze three times every morning.”</p>
+            <div class="review-name">Maya T.</div>
+          </div>
+          <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>“The Big White Clock is the perfect middle ground. The tougher challenges actually work, and I’ve noticed I’m getting to work more prepared and way less rushed than before.”</p>
+            <div class="review-name">Jordan P.</div>
+          </div>
+          <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>“My life has changed for the better since I bought the BBC. I wake up with more discipline, and I’m able to think clearly when teaching my class. ClockBlock gave my mornings structure, and that structure improved the rest of my day.”</p>
+            <div class="review-name">Dr. Armada</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="cart-panel hidden" id="cart">
+    <div class="cart-top">
+      <h3>Your Cart</h3>
+      <button class="close-btn" id="closeCartBtn">Close</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">Your cart is empty. Add a ClockBlock tier to get started.</div>
+    </div>
+    <div class="cart-bottom">
+      <div class="line"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+      <div class="line"><span>Total</span><strong id="total">$0.00</strong></div>
+      <div class="checkout-actions">
+        <button class="btn btn-secondary" id="clearCartBtn">Clear Cart</button>
+        <button class="btn btn-primary" id="cartCheckoutBtn">💳 Checkout</button>
+      </div>
+      <div class="mini-note">This site includes a demo cart and Stripe-style checkout flow. To accept real payments, connect a live Stripe Checkout session.</div>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <div class="container">© 2026 ClockBlock — Discipline starts in the morning.</div>
+  </footer>
+
+  <script>
+    const cart = [];
+    const cartPanel = document.getElementById('cart');
+    const cartItems = document.getElementById('cartItems');
+    const subtotalEl = document.getElementById('subtotal');
+    const totalEl = document.getElementById('total');
+    const cartCountEl = document.getElementById('cartCount');
+
+    function money(n){ return `$${Number(n).toFixed(2)}`; }
+    function openCart(){ cartPanel.classList.remove('hidden'); }
+    function closeCart(){ cartPanel.classList.add('hidden'); }
+
+    function addToCart(name, price){
+      const found = cart.find(item => item.name === name);
+      if(found){ found.qty += 1; }
+      else{ cart.push({name, price:Number(price), qty:1}); }
+      renderCart();
+      openCart();
+    }
+
+    function changeQty(name, delta){
+      const item = cart.find(i => i.name === name);
+      if(!item) return;
+      item.qty += delta;
+      if(item.qty <= 0) removeItem(name);
+      else renderCart();
+    }
+
+    function removeItem(name){
+      const index = cart.findIndex(i => i.name === name);
+      if(index >= 0) cart.splice(index, 1);
+      renderCart();
+    }
+
+    function clearCart(){
+      cart.length = 0;
+      renderCart();
+    }
+
+    function renderCart(){
+      cartCountEl.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+
+      if(!cart.length){
+        cartItems.innerHTML = '<div class="cart-empty">Your cart is empty. Add a ClockBlock tier to get started.</div>';
+        subtotalEl.textContent = '$0.00';
+        totalEl.textContent = '$0.00';
+        return;
+      }
+
+      let subtotal = 0;
+      cartItems.innerHTML = cart.map(item => {
+        const itemTotal = item.price * item.qty;
+        subtotal += itemTotal;
+        const safeName = item.name.replace(/'/g, "\'");
+        return `<div class="cart-item">
+          <div>
+            <strong>${item.name}</strong>
+            <small>${money(item.price)} each</small>
+            <div class="qty">
+              <button onclick="changeQty('${safeName}', -1)">−</button>
+              <span>${item.qty}</span>
+              <button onclick="changeQty('${safeName}', 1)">+</button>
+              <button class="remove-btn" onclick="removeItem('${safeName}')">Remove</button>
+            </div>
+          </div>
+          <strong>${money(itemTotal)}</strong>
+        </div>`;
+      }).join('');
+
+      subtotalEl.textContent = money(subtotal);
+      totalEl.textContent = money(subtotal);
+    }
+
+    document.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', () => addToCart(btn.dataset.name, btn.dataset.price));
+    });
+
+    document.querySelectorAll('.stripe-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        addToCart(btn.dataset.name, btn.dataset.price);
+        alert(`Demo Stripe checkout for ${btn.dataset.name}.\n\nTo make this live, connect a real Stripe Checkout session.`);
+      });
+    });
+
+    document.getElementById('cartCheckoutBtn').addEventListener('click', () => {
+      if(!cart.length){ alert('Your cart is empty.'); return; }
+      alert('Demo checkout launched. Replace this with your live Stripe Checkout integration.');
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+    document.getElementById('openCartBtn').addEventListener('click', openCart);
+    document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+    document.getElementById('openCartLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      openCart();
+    });
+
+    renderCart();
+  </script>
+</body>
+</html>
